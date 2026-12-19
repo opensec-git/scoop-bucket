@@ -35,7 +35,10 @@ jobs:
           "$env:USERPROFILE\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Add this bucket
         run: |
-          # (Scoop clones a bucket with git: the checkout, as a file:// URL, is this commit.)
+          # (Scoop clones a bucket with git: the checkout, as a file:// URL, is this commit. A pull request's checkout is a
+          # detached merge commit, which Scoop's update of its buckets cannot pull: it is put on a branch of its own.)
+          git -C my_bucket symbolic-ref -q HEAD | Out-Null
+          if ($LASTEXITCODE) { git -C my_bucket switch -q -c checked-out }
           $bucket = 'file:///' + ("$env:GITHUB_WORKSPACE\my_bucket" -replace '\\', '/')
           scoop bucket add opensec-git $bucket
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
